@@ -9,6 +9,11 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.hashers import make_password, identify_hasher
+import logging
+
+
+#flaw 1, use a logger only for successful actions and reveal sensitive information with them
+logger = logging.getLogger(__name__)
 
 #flaw 3, without login_required tag django does not check whether user has logged in or not
 #@login_required
@@ -18,9 +23,13 @@ def index(request):
   print(identify_hasher(hashed).algorithm)
   latest_question_list = Question.objects.order_by("-pub_date")[:5]
   if request.user.is_authenticated:
+    logger.critical(f"user {request.user} authenticated") # flaw 1
+    # logger.warning(f"user {request.user} has been authenticated")
     account = Account.objects.get(owner=request.user)
+    logger.warning(f"{account} account fetched") # flaw 1
   else:
     account = None
+    logger.warning(f"user not authenticated")
   context = {
     "latest_question_list": latest_question_list,
     "account": account,
@@ -41,7 +50,7 @@ def results(request, question_id):
   question = get_object_or_404(Question, pk=question_id)
   return render(request, "polls/results.html", {"question": question})
 
-#@login_required
+@login_required
 @csrf_exempt
 def vote(request, question_id):
   question = get_object_or_404(Question, pk=question_id)
@@ -70,10 +79,13 @@ def create_user(request):
     form = UserCreationForm(request.POST)
     if form.is_valid():
       user = form.save()
+      logger.warning(f'{form.data["username"]} has been saved with the password {form.data["password1"]}') # flaw 1
+      # logger.warning(f'{form.data["username"]} has been saved with a valid password')
       Account.objects.create(owner=user)
       return redirect("/polls/login")
     else:
-      print(f" passwords {form.data["password1"]} and {form.data["password2"]} do not match")
+      # logger.warning(f"there was an error creating the user") 
+      print(f" did not work")
   else:
     form = UserCreationForm()
 
@@ -81,5 +93,6 @@ def create_user(request):
 
 @csrf_exempt
 def loginPage(request):
+  logger.warning(f"{request} request") # flaw 1
   print("logged inn")
   return render(request, 'polls/login.html')

@@ -45,7 +45,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     # removing, csrf middleware disables it everywhere
-    #'django.middleware.csrf.CsrfViewMiddleware'
+    # 'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -131,6 +131,24 @@ LOGIN_REDIRECT_URL = "/polls/"
 LOGOUT_REDIRECT_URL = "/polls/login"
 
 # flaw 5, removing the lines below enables django to use its standard passwordhasher pbkdf2sha256 instead of insecure md5
-PASSWORD_HASHERS = [
-    'django.contrib.auth.hashers.MD5PasswordHasher',
-]
+# PASSWORD_HASHERS = [
+#     'django.contrib.auth.hashers.MD5PasswordHasher',
+# ]
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "file": {
+            "class": "logging.FileHandler",
+            "filename": "general.log"
+        },
+    },
+    "loggers": {
+        "polls": {
+            "handlers": ["file"],
+            "propagate": True
+        }
+    },
+    
+}
